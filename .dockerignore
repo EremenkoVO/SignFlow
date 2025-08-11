@@ -1,0 +1,69 @@
+# Git
+.git/
+.gitignore
+
+# Docker
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# IDE
+.vs/
+.vscode/
+.idea/
+
+# Build outputs
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+# Node.js
+**/node_modules/
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+
+# Frontend build
+frontend/dist/
+frontend/.nuxt/
+frontend/.output/
+frontend/.vite/
+
+# Temporary files
+**/tmp/
+**/temp/
+**/*.tmp
+**/*.temp
+
+# Logs
+**/logs/
+**/*.log
+
+# Environment
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+**/TestResults/
+**/*.trx
+**/coverage/
+
+# NuGet
+packages/
+*.nupkg
+
+# User secrets
+**/secrets.json
+
+# SSL certificates
+ssl/
+*.pfx
+*.p12

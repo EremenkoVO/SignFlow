@@ -1,0 +1,50 @@
+# Используем официальный образ .NET 9 SDK для сборки
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /app
+
+# Копируем файлы проектов и восстанавливаем зависимости
+COPY ["src/SignatureFlow.API/SignatureFlow.API.csproj", "src/SignatureFlow.API/"]
+COPY ["src/SignatureFlow.Application/SignatureFlow.Application.csproj", "src/SignatureFlow.Application/"]
+COPY ["src/SignatureFlow.Domain/SignatureFlow.Domain.csproj", "src/SignatureFlow.Domain/"]
+COPY ["src/SignatureFlow.Infrastructure/SignatureFlow.Infrastructure.csproj", "src/SignatureFlow.Infrastructure/"]
+RUN dotnet restore "src/SignatureFlow.API/SignatureFlow.API.csproj"
+
+# Копируем весь исходный код
+COPY . .
+
+# Собираем приложение
+WORKDIR "/app/src/SignatureFlow.API"
+RUN dotnet build "SignatureFlow.API.csproj" -c Release -o /app/build
+
+# Публикуем приложение
+FROM build AS publish
+RUN dotnet publish "SignatureFlow.API.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+# Используем образ ASP.NET Core runtime для запуска
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
+WORKDIR /app
+
+# Устанавливаем локаль для поддержки русского языка
+RUN apt-get update && apt-get install -y locales && \
+    sed -i '/ru_RU.UTF-8/s/^# //g' /etc/locale.gen && \
+    locale-gen
+ENV LANG=ru_RU.UTF-8
+ENV LANGUAGE=ru_RU:ru
+ENV LC_ALL=ru_RU.UTF-8
+
+# Создаем директорию для загрузок файлов
+RUN mkdir -p /app/uploads && chmod 755 /app/uploads
+
+# Копируем опубликованное приложение
+COPY --from=publish /app/publish .
+
+# Открываем порты
+EXPOSE 8080
+EXPOSE 8081
+
+# Устанавливаем переменные среды
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_URLS=http://+:8080
+
+# Устанавливаем точку входа
+ENTRYPOINT ["dotnet", "SignatureFlow.API.dll"]
